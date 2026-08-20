@@ -1,0 +1,32 @@
+<aside class="sidebar" xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar(active)">
+    <a class="sidebar-brand" th:href="@{/}"><img class="brand-logo brand-logo--sidebar" th:src="${brandLogo}" alt="M.R.M AutoCare logo"></a>
+    <div class="sidebar-caption">Vehicle service management</div>
+    <nav>
+        <div class="nav-section">Overview</div>
+        <div class="nav-list">
+            <a class="nav-link" th:classappend="${active == 'dashboard'} ? ' active'" th:href="@{/}"><span class="nav-icon">DB</span>Dashboard</a>
+        </div>
+        <div class="nav-section">Oracle operations</div>
+        <div class="nav-list">
+            <a class="nav-link" th:classappend="${active == 'customers'} ? ' active'" th:href="@{/customers}"><span class="nav-icon">CU</span>Customers</a>
+            <a class="nav-link" th:classappend="${active == 'vehicles'} ? ' active'" th:href="@{/vehicles}"><span class="nav-icon">VH</span>Vehicles</a>
+            <a class="nav-link" th:classappend="${active == 'bookings'} ? ' active'" th:href="@{/bookings}"><span class="nav-icon">BK</span>Service Bookings</a>
+            <a class="nav-link" th:classappend="${active == 'technicians'} ? ' active'" th:href="@{/technicians}"><span class="nav-icon">TC</span>Technicians</a>
+            <a class="nav-link" th:classappend="${active == 'spare-parts'} ? ' active'" th:href="@{/spare-parts}"><span class="nav-icon">SP</span>Spare Parts</a>
+            <a class="nav-link" th:classappend="${active == 'invoices'} ? ' active'" th:href="@{/invoices}"><span class="nav-icon">IN</span>Invoices</a>
+            <a class="nav-link" th:classappend="${active == 'payments'} ? ' active'" th:href="@{/payments}"><span class="nav-icon">PY</span>Payments</a>
+        </div>
+        <div class="nav-section">MongoDB records</div>
+        <div class="nav-list">
+            <a class="nav-link" th:classappend="${active == 'job-cards'} ? ' active'" th:href="@{/job-cards}"><span class="nav-icon">JC</span>Job Cards</a>
+            <a class="nav-link" th:classappend="${active == 'technician-notes'} ? ' active'" th:href="@{/technician-notes}"><span class="nav-icon">NT</span>Technician Notes</a>
+            <a class="nav-link" th:classappend="${active == 'service-history'} ? ' active'" th:href="@{/service-history}"><span class="nav-icon">SH</span>Service History</a>
+            <a class="nav-link" th:classappend="${active == 'complaints'} ? ' active'" th:href="@{/complaints}"><span class="nav-icon">CF</span>Complaints &amp; Feedback</a>
+            <a class="nav-link" th:classappend="${active == 'diagnostics'} ? ' active'" th:href="@{/diagnostics}"><span class="nav-icon">DG</span>Diagnostics</a>
+        </div>
+        <div class="nav-section">System</div>
+        <div class="nav-list">
+            <a class="nav-link" th:classappend="${active == 'about'} ? ' active'" th:href="@{/about}"><span class="nav-icon">AB</span>About</a>
+        </div>
+    </nav>
+</aside>

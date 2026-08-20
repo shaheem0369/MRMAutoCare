@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${pageTitle}, ${activePage}, ~{::main})}"><main>
+<div class="page-heading"><div><h2 th:text="${pageTitle}"></h2><p>Registration data and customer ownership are enforced by Oracle foreign keys.</p></div><a class="btn" th:href="@{/vehicles}">Back</a></div><section class="card form-card"><form class="card-body" method="post" th:action="@{/vehicles/save}" th:object="${vehicle}"><input type="hidden" th:field="*{id}"><div class="form-grid">
+<div class="form-group full"><label class="required">Customer</label><select th:field="*{customerId}" th:errorclass="input-error"><option value="">Select customer</option><option th:each="c:${customers}" th:value="${c.id}" th:text="${c.fullName+' (#'+c.id+')'}"></option></select><span class="field-error" th:errors="*{customerId}"></span></div>
+<div class="form-group"><label class="required">Registration number</label><input th:field="*{registrationNo}" th:errorclass="input-error"><span class="field-error" th:errors="*{registrationNo}"></span></div>
+<div class="form-group"><label>VIN</label><input th:field="*{vin}"><span class="field-error" th:errors="*{vin}"></span></div>
+<div class="form-group"><label class="required">Make</label><input th:field="*{make}" th:errorclass="input-error"><span class="field-error" th:errors="*{make}"></span></div>
+<div class="form-group"><label class="required">Model</label><input th:field="*{modelName}" th:errorclass="input-error"><span class="field-error" th:errors="*{modelName}"></span></div>
+<div class="form-group"><label class="required">Manufacture year</label><input type="number" min="1900" max="2100" th:field="*{manufactureYear}"><span class="field-error" th:errors="*{manufactureYear}"></span></div>
+<div class="form-group"><label class="required">Fuel type</label><select th:field="*{fuelType}"><option value="PETROL">PETROL</option><option value="DIESEL">DIESEL</option><option value="HYBRID">HYBRID</option><option value="ELECTRIC">ELECTRIC</option><option value="LPG">LPG</option></select></div>
+<div class="form-group"><label class="required">Mileage (km)</label><input type="number" min="0" th:field="*{mileage}"><span class="field-error" th:errors="*{mileage}"></span></div>
+</div><div class="form-actions"><a class="btn" th:href="@{/vehicles}">Cancel</a><button class="btn btn-primary">Save vehicle</button></div></form></section>
+</main></html>

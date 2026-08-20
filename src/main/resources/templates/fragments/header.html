@@ -1,0 +1,15 @@
+<header class="topbar" xmlns:th="http://www.thymeleaf.org" th:fragment="header(title)">
+    <div class="topbar-heading">
+        <button class="btn btn-icon menu-toggle" type="button" data-sidebar-toggle aria-label="Open navigation">&#9776;</button>
+        <div><h1 th:text="${title}">Dashboard</h1><div class="topbar-subtitle">Vehicle Service &amp; Maintenance Management System</div></div>
+    </div>
+    <div class="topbar-actions" th:if="${signedInUser != null}">
+        <div class="user-chip" title="Signed-in administrator">
+            <span class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(signedInUser, 0, 1))}">A</span>
+            <span class="user-details"><strong th:text="${signedInUser}">admin</strong><small>Administrator</small></span>
+        </div>
+        <form method="post" th:action="@{/logout}">
+            <button class="btn btn-ghost logout-button" type="submit" aria-label="Sign out"><span class="logout-icon">&#8594;</span><span class="btn-label">Sign out</span></button>
+        </form>
+    </div>
+</header>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${pageTitle}, ${activePage}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><span class="eyebrow">Customer care</span><h2 th:text="${pageTitle}">New Customer</h2><p>Create a reliable customer profile for bookings, vehicles, and invoices.</p></div>
+        <a class="btn" th:href="@{/customers}">&#8592; Back to customers</a>
+    </div>
+    <section class="card form-card customer-form-card">
+        <div class="form-intro">
+            <span class="form-intro-icon">CU</span>
+            <div><h3>Customer information</h3><p>Fields marked with an asterisk are required. Email addresses must be unique.</p></div>
+        </div>
+        <form class="card-body" method="post" th:action="@{/customers/save}" th:object="${customer}">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-section-title"><span>01</span><div><strong>Personal details</strong><small>How this customer is identified</small></div></div>
+            <div class="form-grid">
+                <div class="form-group"><label class="required" for="firstName">First name</label><input id="firstName" autocomplete="given-name" placeholder="e.g. Nimal" th:field="*{firstName}" th:errorclass="input-error"><span class="field-error" th:errors="*{firstName}"></span></div>
+                <div class="form-group"><label class="required" for="lastName">Last name</label><input id="lastName" autocomplete="family-name" placeholder="e.g. Perera" th:field="*{lastName}" th:errorclass="input-error"><span class="field-error" th:errors="*{lastName}"></span></div>
+            </div>
+            <div class="form-section-title"><span>02</span><div><strong>Contact details</strong><small>Used for updates and service communication</small></div></div>
+            <div class="form-grid">
+                <div class="form-group"><label class="required" for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="customer@example.com" th:field="*{email}" th:errorclass="input-error"><span class="field-error" th:errors="*{email}"></span></div>
+                <div class="form-group"><label class="required" for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" placeholder="+94 77 123 4567" th:field="*{phone}" th:errorclass="input-error"><span class="field-error" th:errors="*{phone}"></span></div>
+            </div>
+            <div class="form-section-title"><span>03</span><div><strong>Address</strong><small>Optional location information</small></div></div>
+            <div class="form-grid">
+                <div class="form-group full"><label for="addressLine">Street address</label><input id="addressLine" autocomplete="street-address" placeholder="House number and street" th:field="*{addressLine}" th:errorclass="input-error"><span class="field-error" th:errors="*{addressLine}"></span></div>
+                <div class="form-group"><label for="city">City</label><input id="city" autocomplete="address-level2" placeholder="e.g. Colombo" th:field="*{city}" th:errorclass="input-error"><span class="field-error" th:errors="*{city}"></span></div>
+            </div>
+            <div class="form-actions"><a class="btn" th:href="@{/customers}">Cancel</a><button class="btn btn-primary" type="submit" th:text="${customer.id == null ? 'Create customer' : 'Save changes'}">Save customer</button></div>
+        </form>
+    </section>
+</main>
+</html>

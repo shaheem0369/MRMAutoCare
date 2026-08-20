@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${pageTitle}, ${activePage}, ~{::main})}">
+<main>
+    <div class="page-heading"><div><span class="eyebrow">Billing</span><h2 th:text="${pageTitle}">New Invoice</h2><p th:text="${sourceJobCard != null ? 'The selected job-card parts will become invoice line items automatically.' : 'The invoice customer must match the selected Oracle booking.'}"></p></div><a class="btn" th:href="@{/invoices}">&#8592; Back to invoices</a></div>
+    <section class="card form-card">
+        <form class="card-body" method="post" th:action="@{/invoices/save}" th:object="${invoice}">
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" name="jobCardId" th:if="${sourceJobCard != null}" th:value="${sourceJobCard.id}">
+
+            <section class="card invoice-import-card" th:if="${sourceJobCard != null}">
+                <div class="invoice-import-header"><strong th:text="${'Parts from job card · Booking #' + sourceJobCard.bookingId}">Parts from job card</strong><span th:text="${'LKR ' + #numbers.formatDecimal(sourceJobCard.partsTotal,1,'COMMA',2,'POINT')}">LKR 0.00</span></div>
+                <div class="invoice-import-lines">
+                    <div class="invoice-import-line" th:each="part:${sourceJobCard.parts}"><span th:text="${part.partCode + ' · ' + part.partName}">Spare part</span><span th:text="${'Qty ' + part.quantity + ' × LKR ' + #numbers.formatDecimal(part.unitPrice,1,'COMMA',2,'POINT')}">Quantity</span><strong th:text="${'LKR ' + #numbers.formatDecimal(part.lineTotal,1,'COMMA',2,'POINT')}">LKR 0.00</strong></div>
+                    <div class="invoice-import-line" th:if="${#lists.isEmpty(sourceJobCard.parts)}"><span>No spare parts were recorded on this job card.</span><span></span><strong>LKR 0.00</strong></div>
+                </div>
+            </section>
+
+            <div class="form-grid">
+                <div class="form-group"><label class="required" for="invoiceNo">Invoice number</label><input id="invoiceNo" th:field="*{invoiceNo}"><span class="field-error" th:errors="*{invoiceNo}"></span></div>
+                <div class="form-group"><label class="required" for="invoiceDate">Invoice date</label><input id="invoiceDate" type="date" th:field="*{invoiceDate}"><span class="field-error" th:errors="*{invoiceDate}"></span></div>
+                <div class="form-group"><label class="required" for="bookingId">Service booking</label><select id="bookingId" th:field="*{bookingId}"><option value="">Select booking</option><option th:each="b:${bookings}" th:value="${b.id}" th:text="${'#' + b.id + ' · ' + b.serviceType + ' · Customer #' + b.customerId}"></option></select><span class="field-error" th:errors="*{bookingId}"></span></div>
+                <div class="form-group"><label class="required" for="customerId">Customer</label><select id="customerId" th:field="*{customerId}"><option value="">Select customer</option><option th:each="c:${customers}" th:value="${c.id}" th:text="${c.fullName + ' (#' + c.id + ')'}"></option></select><span class="field-error" th:errors="*{customerId}"></span></div>
+                <div class="form-group"><label class="required" for="subtotal">Subtotal</label><input id="subtotal" type="number" min="0" step="0.01" th:field="*{subtotal}" th:readonly="${sourceJobCard != null}"><span class="field-hint" th:if="${sourceJobCard != null}">Taken from the job card spare-parts total.</span></div>
+                <div class="form-group"><label class="required" for="taxAmount">Tax amount</label><input id="taxAmount" type="number" min="0" step="0.01" th:field="*{taxAmount}"></div>
+                <div class="form-group"><label class="required" for="discountAmount">Discount amount</label><input id="discountAmount" type="number" min="0" step="0.01" th:field="*{discountAmount}"></div>
+                <div class="form-group"><label class="required" for="invoiceStatus">Status</label><select id="invoiceStatus" th:field="*{status}"><option value="DRAFT">DRAFT</option><option value="UNPAID">UNPAID</option><option value="PARTIALLY_PAID">PARTIALLY PAID</option><option value="PAID">PAID</option><option value="VOID">VOID</option></select></div>
+                <div class="form-group full"><span class="field-hint">Total = subtotal + tax − discount. Imported job-card parts are added to the invoice after saving.</span></div>
+            </div>
+            <div class="form-actions"><a class="btn" th:href="@{/invoices}">Cancel</a><button class="btn btn-primary" type="submit" th:text="${sourceJobCard != null ? 'Create invoice with parts' : 'Save invoice'}">Save invoice</button></div>
+        </form>
+    </section>
+</main>
+</html>

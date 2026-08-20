@@ -1,0 +1,30 @@
+-- Run as SYSDBA from SQL*Plus:
+-- sqlplus / as sysdba @01_create_user.sql "StrongPasswordHere"
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+SET VERIFY OFF
+
+DEFINE autocare_password = '&1'
+
+ALTER SESSION SET CONTAINER = XEPDB1;
+
+DECLARE
+    v_user_count NUMBER;
+BEGIN
+    SELECT COUNT(*)
+      INTO v_user_count
+      FROM dba_users
+     WHERE username = 'AUTOCARE';
+
+    IF v_user_count = 0 THEN
+        EXECUTE IMMEDIATE 'CREATE USER AUTOCARE IDENTIFIED BY "&autocare_password"';
+    ELSE
+        EXECUTE IMMEDIATE 'ALTER USER AUTOCARE IDENTIFIED BY "&autocare_password" ACCOUNT UNLOCK';
+    END IF;
+END;
+/
+
+GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE,
+      CREATE PROCEDURE, CREATE TRIGGER TO AUTOCARE;
+ALTER USER AUTOCARE QUOTA UNLIMITED ON USERS;
+
+PROMPT AUTOCARE user is ready in XEPDB1.

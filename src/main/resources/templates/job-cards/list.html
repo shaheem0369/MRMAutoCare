@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${pageTitle}, ${activePage}, ~{::main})}">
+<main>
+    <div class="page-heading"><div><span class="eyebrow">Workshop operations</span><h2>Job Cards</h2><p>MongoDB workshop records linked to Oracle bookings, vehicles, parts, and invoices.</p></div><a class="btn btn-primary" th:href="@{/job-cards/new}">+ Open job card</a></div>
+    <div class="toolbar"><form class="search-form" method="get"><input name="q" th:value="${q}" placeholder="Search title or status"><button class="btn">Search</button></form></div>
+    <section class="card table-wrap"><table><thead><tr><th>Job</th><th>Oracle links</th><th>Parts total</th><th>Opened</th><th>Status</th><th class="text-right">Actions</th></tr></thead><tbody>
+    <tr th:each="item:${items}">
+        <td><div class="cell-title" th:text="${item.title}"></div><div class="cell-subtitle mono" th:text="${#strings.abbreviate(item.id,12)}"></div></td>
+        <td><div th:text="${'Vehicle #' + item.vehicleId}"></div><div class="cell-subtitle" th:text="${'Booking #' + item.bookingId}"></div></td>
+        <td><div class="cell-title" th:text="${'LKR ' + #numbers.formatDecimal(item.partsTotal,1,'COMMA',2,'POINT')}">LKR 0.00</div><div class="cell-subtitle" th:text="${#lists.size(item.parts) + ' part line(s)'}">0 part lines</div></td>
+        <td th:text="${item.openedAt}"></td>
+        <td><span class="badge" th:classappend="${' badge-'+#strings.toLowerCase(#strings.replace(item.status,'_','-'))}" th:text="${item.status}"></span></td>
+        <td><div class="table-actions"><a class="btn btn-sm btn-primary" th:href="@{/invoices/new(jobCardId=${item.id})}">Create invoice</a><a class="btn btn-sm" th:href="@{/technician-notes/new(jobCardId=${item.id})}">Add note</a><a class="btn btn-sm" th:href="@{/job-cards/{id}/edit(id=${item.id})}">Edit</a><form method="post" data-confirm="Delete this job card?" th:action="@{/job-cards/delete(id=${item.id})}"><button class="btn btn-sm btn-danger">Delete</button></form></div></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(items)}"><td colspan="6" class="empty-state"><strong>No job cards found</strong>Create a job card from an Oracle service booking.</td></tr>
+    </tbody></table></section>
+</main>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to the M.R.M AutoCare management system">
+    <title th:text="${'Sign in | ' + brandName}">Sign in | M.R.M AutoCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-body">
+<main class="login-shell">
+    <section class="login-showcase">
+        <div class="login-brand"><img th:src="${brandLogo}" alt="M.R.M AutoCare logo"></div>
+        <div class="login-showcase-copy">
+            <span class="login-badge"><i></i> Vehicle service management</span>
+            <h1>Keep every workshop operation <em>in one place.</em></h1>
+            <p>Manage customers, vehicles, bookings, service jobs, payments, spare parts, and maintenance records through one centralized workspace.</p>
+            <div class="login-features">
+                <div><span>01</span><strong>Customer records</strong><small>Keep every service relationship organized.</small></div>
+                <div><span>02</span><strong>Workshop control</strong><small>Follow each job from booking to payment.</small></div>
+            </div>
+        </div>
+        <div class="login-showcase-footer">M.R.M AutoCare <span>&middot;</span> Vehicle Service &amp; Maintenance</div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-form-wrap">
+            <div class="login-mobile-brand"><img th:src="${brandLogo}" alt="M.R.M AutoCare logo"></div>
+            <span class="eyebrow">Secure staff access</span>
+            <h2>Welcome back</h2>
+            <p class="login-lead">Sign in to continue to the management dashboard.</p>
+
+            <div class="alert alert-error login-alert" th:if="${param.error}"><span><strong>Sign-in failed.</strong> Check your username and password, then try again.</span></div>
+            <div class="alert alert-success login-alert" th:if="${param.logout}"><span>You have signed out successfully.</span></div>
+
+            <form class="login-form" method="post" th:action="@{/login}">
+                <div class="form-group">
+                    <label class="required" for="username">Username</label>
+                    <input id="username" name="username" autocomplete="username" autofocus required placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                    <div class="label-row"><label class="required" for="password">Password</label><span>Staff account</span></div>
+                    <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" data-toggle-password aria-label="Show password">Show</button></div>
+                </div>
+                <label class="remember-row"><input name="remember-me" type="checkbox"><span>Keep me signed in on this device</span></label>
+                <button class="btn btn-primary login-submit" type="submit">Sign in to M.R.M AutoCare <span>&#8594;</span></button>
+            </form>
+            <p class="login-help">Access is restricted to authorized M.R.M AutoCare staff.</p>
+        </div>
+        <footer>&copy; <span th:text="${currentYear}">2026</span> M.R.M AutoCare. All rights reserved.</footer>
+    </section>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

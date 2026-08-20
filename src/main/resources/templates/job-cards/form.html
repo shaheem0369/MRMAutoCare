@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${pageTitle}, ${activePage}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><span class="eyebrow">Workshop operations</span><h2 th:text="${pageTitle}">New Job Card</h2><p>Link the Oracle booking and vehicle, record the work, and select any spare parts used.</p></div>
+        <a class="btn" th:href="@{/job-cards}">&#8592; Back to job cards</a>
+    </div>
+
+    <section class="card form-card job-card-form-card">
+        <form class="card-body" method="post" th:action="@{/job-cards/save}" th:object="${jobCard}" data-job-card-form>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-section-title"><span>01</span><div><strong>Job details</strong><small>Oracle references and current workshop status</small></div></div>
+            <div class="form-grid">
+                <div class="form-group"><label class="required" for="bookingId">Oracle booking</label><select id="bookingId" th:field="*{bookingId}"><option value="">Select booking</option><option th:each="b:${bookings}" th:value="${b.id}" th:text="${'#' + b.id + ' · ' + b.serviceType + ' · Vehicle #' + b.vehicleId}"></option></select><span class="field-error" th:errors="*{bookingId}"></span></div>
+                <div class="form-group"><label class="required" for="vehicleId">Oracle vehicle</label><select id="vehicleId" th:field="*{vehicleId}"><option value="">Select vehicle</option><option th:each="v:${vehicles}" th:value="${v.id}" th:text="${v.displayName + ' (#' + v.id + ')'}"></option></select><span class="field-error" th:errors="*{vehicleId}"></span></div>
+                <div class="form-group"><label class="required" for="status">Status</label><select id="status" th:field="*{status}"><option value="OPEN">OPEN</option><option value="IN_PROGRESS">IN PROGRESS</option><option value="WAITING_FOR_PARTS">WAITING FOR PARTS</option><option value="COMPLETED">COMPLETED</option><option value="CANCELLED">CANCELLED</option></select></div>
+                <div class="form-group"><label class="required" for="title">Job title</label><input id="title" th:field="*{title}" placeholder="e.g. Full service and brake inspection"><span class="field-error" th:errors="*{title}"></span></div>
+                <div class="form-group"><label class="required" for="openedAt">Opened at</label><input id="openedAt" type="datetime-local" th:field="*{openedAt}"><span class="field-error" th:errors="*{openedAt}"></span></div>
+                <div class="form-group"><label for="completedAt">Completed at</label><input id="completedAt" type="datetime-local" th:field="*{completedAt}"></div>
+            </div>
+
+            <div class="form-section-title"><span>02</span><div><strong>Service work</strong><small>Reported concerns and completed workshop tasks</small></div></div>
+            <div class="form-grid">
+                <div class="form-group full"><label for="reportedIssues">Reported issues</label><textarea id="reportedIssues" th:field="*{reportedIssues}" placeholder="Separate multiple issues with commas"></textarea><span class="field-hint">Each comma-separated entry is stored in the MongoDB job record.</span></div>
+                <div class="form-group full"><label for="workPerformed">Work performed</label><textarea id="workPerformed" th:field="*{workPerformed}" placeholder="Separate completed tasks with commas"></textarea><span class="field-hint">Describe inspections, repairs, replacements, and tests completed.</span></div>
+            </div>
+
+            <div class="form-section-title parts-section-title"><span>03</span><div><strong>Spare parts used</strong><small>Select parts from Oracle inventory and enter the quantities used</small></div><button class="btn btn-sm btn-primary" type="button" data-add-part>+ Add spare part</button></div>
+            <div class="field-error parts-form-error" th:if="${#fields.hasErrors('parts')}" th:errors="*{parts}"></div>
+            <div class="job-parts" data-parts-rows>
+                <div class="job-part-row" th:each="usage,row : *{parts}" data-part-row>
+                    <div class="form-group part-select-group"><label>Spare part</label><select th:field="*{parts[__${row.index}__].sparePartId}" data-part-select><option value="">Select a spare part</option><option th:each="p:${spareParts}" th:value="${p.id}" th:text="${p.partCode + ' · ' + p.partName + ' · Stock ' + p.quantityInStock}" th:attr="data-price=${p.unitPrice},data-stock=${p.quantityInStock},data-code=${p.partCode},data-name=${p.partName}"></option></select><span class="field-error" th:errors="*{parts[__${row.index}__].sparePartId}"></span></div>
+                    <div class="form-group part-quantity-group"><label>Quantity</label><input type="number" min="1" th:field="*{parts[__${row.index}__].quantity}" data-part-quantity><span class="field-error" th:errors="*{parts[__${row.index}__].quantity}"></span></div>
+                    <div class="part-price"><span>Unit price</span><strong data-part-price th:text="${'LKR ' + #numbers.formatDecimal(usage.unitPrice,1,'COMMA',2,'POINT')}">LKR 0.00</strong></div>
+                    <div class="part-price part-line-total"><span>Line total</span><strong data-part-line-total th:text="${'LKR ' + #numbers.formatDecimal(usage.lineTotal,1,'COMMA',2,'POINT')}">LKR 0.00</strong></div>
+                    <button class="btn btn-sm btn-danger part-remove" type="button" data-remove-part aria-label="Remove spare part">Remove</button>
+                </div>
+                <div class="job-parts-empty" data-parts-empty th:classappend="${!#lists.isEmpty(jobCard.parts)} ? ' is-hidden'"><span>SP</span><div><strong>No spare parts added</strong><small>Use “Add spare part” to select items used for this job.</small></div></div>
+            </div>
+            <div class="job-parts-total"><span>Spare-parts total</span><strong data-parts-total th:text="${'LKR ' + #numbers.formatDecimal(jobCard.partsTotal,1,'COMMA',2,'POINT')}">LKR 0.00</strong><small>This amount will be transferred to the invoice for this job card.</small></div>
+
+            <template data-part-row-template>
+                <div class="job-part-row" data-part-row>
+                    <div class="form-group part-select-group"><label>Spare part</label><select name="parts[__INDEX__].sparePartId" data-part-select><option value="">Select a spare part</option><option th:each="p:${spareParts}" th:value="${p.id}" th:text="${p.partCode + ' · ' + p.partName + ' · Stock ' + p.quantityInStock}" th:attr="data-price=${p.unitPrice},data-stock=${p.quantityInStock},data-code=${p.partCode},data-name=${p.partName}"></option></select></div>
+                    <div class="form-group part-quantity-group"><label>Quantity</label><input type="number" min="1" value="1" name="parts[__INDEX__].quantity" data-part-quantity></div>
+                    <div class="part-price"><span>Unit price</span><strong data-part-price>LKR 0.00</strong></div>
+                    <div class="part-price part-line-total"><span>Line total</span><strong data-part-line-total>LKR 0.00</strong></div>
+                    <button class="btn btn-sm btn-danger part-remove" type="button" data-remove-part aria-label="Remove spare part">Remove</button>
+                </div>
+            </template>
+
+            <div class="form-actions"><a class="btn" th:href="@{/job-cards}">Cancel</a><button class="btn btn-primary" type="submit">Save job card</button></div>
+        </form>
+    </section>
+</main>
+</html>

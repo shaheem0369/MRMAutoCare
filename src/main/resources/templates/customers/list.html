@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${pageTitle}, ${activePage}, ~{::main})}">
+<main>
+    <div class="page-heading customer-heading">
+        <div>
+            <span class="eyebrow">Customer care</span>
+            <h2>Customer directory</h2>
+            <p>Manage customer contact details and the records used throughout service operations.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/customers/new}"><span class="button-symbol">+</span> Add customer</a>
+    </div>
+
+    <section class="customer-overview" aria-label="Customer overview">
+        <article class="card customer-metric">
+            <span class="metric-icon metric-icon-blue">CU</span>
+            <div><strong th:text="${totalCustomers}">0</strong><span>Total customers</span></div>
+        </article>
+        <article class="card customer-metric">
+            <span class="metric-icon metric-icon-red">SR</span>
+            <div><strong th:text="${resultCount}">0</strong><span th:text="${#strings.isEmpty(q) ? 'Records shown' : 'Search results'}">Records shown</span></div>
+        </article>
+        <article class="card customer-metric">
+            <span class="metric-icon metric-icon-green">OK</span>
+            <div><strong th:text="${completeProfiles}">0</strong><span>Complete profiles shown</span></div>
+        </article>
+    </section>
+
+    <section class="card customer-directory">
+        <div class="customer-toolbar">
+            <div>
+                <h3>Customer records</h3>
+                <p>Search by first name, last name, or email address.</p>
+            </div>
+            <form class="search-form customer-search" method="get" th:action="@{/customers}">
+                <label class="search-field">
+                    <span class="search-icon" aria-hidden="true">&#9906;</span>
+                    <input name="q" th:value="${q}" placeholder="Search customers..." aria-label="Search customers">
+                </label>
+                <button class="btn" type="submit">Search</button>
+                <a class="btn btn-ghost" th:if="${!#strings.isEmpty(q)}" th:href="@{/customers}">Clear</a>
+            </form>
+        </div>
+
+        <div class="table-wrap customer-table-wrap">
+            <table class="customer-table">
+                <thead><tr><th>Customer</th><th>Contact details</th><th>Location</th><th>Profile</th><th class="text-right">Actions</th></tr></thead>
+                <tbody>
+                <tr th:each="item : ${items}">
+                    <td>
+                        <div class="customer-identity">
+                            <span class="customer-avatar" th:text="${item.initials}">MR</span>
+                            <div><div class="cell-title" th:text="${item.fullName}">Customer name</div><div class="cell-subtitle mono" th:text="${'Customer #' + item.id}">Customer #1</div></div>
+                        </div>
+                    </td>
+                    <td>
+                        <a class="contact-link" th:href="${'mailto:' + item.email}" th:text="${item.email}">email@example.com</a>
+                        <a class="cell-subtitle contact-link" th:href="${'tel:' + item.phone}" th:text="${item.phone}">Phone</a>
+                    </td>
+                    <td>
+                        <div th:text="${#strings.isEmpty(item.city) ? 'Not provided' : item.city}">City</div>
+                        <div class="cell-subtitle address-preview" th:text="${#strings.isEmpty(item.addressLine) ? 'No address added' : item.addressLine}">Address</div>
+                    </td>
+                    <td><span class="badge" th:classappend="${item.profileComplete ? ' badge-success' : ' badge-warning'}" th:text="${item.profileComplete ? 'Complete' : 'Needs details'}">Complete</span></td>
+                    <td>
+                        <div class="table-actions">
+                            <a class="btn btn-sm" th:href="@{/customers/{id}/edit(id=${item.id})}">Edit</a>
+                            <form method="post" data-confirm="Delete this customer?" th:action="@{/customers/{id}/delete(id=${item.id})}"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(items)}"><td colspan="5" class="empty-state"><span class="empty-icon">CU</span><strong th:text="${#strings.isEmpty(q) ? 'No customers yet' : 'No matching customers'}">No customers found</strong><span th:text="${#strings.isEmpty(q) ? 'Add the first customer to begin managing service records.' : 'Try a different name or email address.'}">Add the first customer record.</span><a class="btn btn-primary" th:if="${#strings.isEmpty(q)}" th:href="@{/customers/new}">Add customer</a></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</html>
